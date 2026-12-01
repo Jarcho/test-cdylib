@@ -73,7 +73,7 @@ pub fn build_example(name: &str) -> Result<PathBuf> {
 
 pub fn parse_output(result: Output) -> Result<PathBuf> {
     let mut artifact = None;
-    for message in cargo_metadata::parse_messages(result.stdout.as_slice()) {
+    for message in Message::parse_stream(result.stdout.as_slice()) {
         match message? {
             Message::CompilerMessage(m) => eprintln!("{}", m),
             Message::CompilerArtifact(a) => artifact = Some(a),
@@ -86,7 +86,7 @@ pub fn parse_output(result: Output) -> Result<PathBuf> {
     }
     artifact
         .ok_or(Error::CargoFail)
-        .map(|a| a.filenames[0].clone())
+        .map(|a| a.filenames[0].clone().into_std_path_buf())
 }
 
 pub fn metadata() -> Result<Metadata> {
